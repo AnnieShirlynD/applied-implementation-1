@@ -1,0 +1,595 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Signal Frequency Analysis Using Fourier Transforms</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f2f5f9;
+    color: #172033;
+}
+
+header {
+    background: #142b4a;
+    color: white;
+    text-align: center;
+    padding: 25px 15px;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 27px;
+}
+
+header p {
+    color: #dce6f5;
+}
+
+nav {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 18px;
+    background: white;
+}
+
+button {
+    background: #1769aa;
+    color: white;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin: 5px;
+}
+
+button:hover {
+    background: #0d4778;
+}
+
+.container {
+    max-width: 1150px;
+    margin: auto;
+    padding: 20px;
+}
+
+.module {
+    display: none;
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 12px #00000012;
+}
+
+.module.active {
+    display: block;
+}
+
+h2 {
+    color: #1769aa;
+}
+
+.controls {
+    margin: 20px 0;
+}
+
+canvas {
+    width: 100% !important;
+    max-height: 320px;
+    margin: 20px 0;
+}
+
+.result {
+    background: #eaf3fc;
+    padding: 15px;
+    border-radius: 7px;
+    margin-top: 15px;
+}
+
+footer {
+    background: #142b4a;
+    color: white;
+    text-align: center;
+    padding: 18px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>SIGNAL FREQUENCY ANALYSIS USING FOURIER TRANSFORMS</h1>
+<p>Interactive Signal Processing and Frequency Analysis System</p>
+</header>
+
+<nav>
+<button onclick="showModule('home')">Home</button>
+<button onclick="showModule('motor')">Module 1: Motor Vibration</button>
+<button onclick="showModule('ecg')">Module 2: ECG Analysis</button>
+<button onclick="showModule('audio')">Module 3: Audio Processing</button>
+</nav>
+
+<div class="container">
+
+<!-- HOME -->
+
+<section id="home" class="module active">
+<h2>Welcome to Signal Analysis System</h2>
+
+<p>
+This website demonstrates signal generation, Fourier Transform,
+frequency analysis and noise removal through three practical modules.
+</p>
+
+<h3>Available Modules</h3>
+
+<p><b>Module 1:</b> Motor Vibration Analysis</p>
+<p><b>Module 2:</b> ECG Signal Analysis</p>
+<p><b>Module 3:</b> Audio Signal Processing</p>
+
+<p>
+Select a module from the navigation menu to perform interactive
+signal-processing demonstrations.
+</p>
+</section>
+
+
+<!-- MODULE 1 -->
+
+<section id="motor" class="module">
+
+<h2>MODULE 1 – MOTOR VIBRATION ANALYSIS</h2>
+
+<p>
+Generate a motor vibration signal, identify its frequency components,
+detect peaks and remove high-frequency noise.
+</p>
+
+<div class="controls">
+<button onclick="generateMotor()">Generate Vibration Signal</button>
+<button onclick="filterMotor()">Apply Noise Filter</button>
+<button onclick="performFFT('motor')">Perform FFT</button>
+</div>
+
+<div class="result" id="motorResult">
+Motor analysis results will appear here.
+</div>
+
+<h3>Original Motor Vibration Signal</h3>
+<canvas id="motorChart"></canvas>
+
+<h3>Filtered Motor Vibration Signal</h3>
+<canvas id="motorFilteredChart"></canvas>
+
+<h3>Motor Frequency Spectrum (FFT)</h3>
+<canvas id="motorFFTChart"></canvas>
+
+</section>
+
+
+<!-- MODULE 2 -->
+
+<section id="ecg" class="module">
+
+<h2>MODULE 2 – ECG SIGNAL ANALYSIS</h2>
+
+<p>
+Generate an ECG-like waveform, introduce 50 Hz interference,
+apply filtering and examine the frequency components.
+</p>
+
+<div class="controls">
+<button onclick="generateECG()">Generate ECG Signal</button>
+<button onclick="filterECG()">Remove 50 Hz Interference</button>
+<button onclick="performFFT('ecg')">Perform FFT</button>
+</div>
+
+<div class="result" id="ecgResult">
+ECG analysis results will appear here.
+</div>
+
+<h3>Noisy ECG Signal</h3>
+<canvas id="ecgChart"></canvas>
+
+<h3>Filtered ECG Signal</h3>
+<canvas id="ecgFilteredChart"></canvas>
+
+<h3>ECG Frequency Spectrum</h3>
+<canvas id="ecgFFTChart"></canvas>
+
+</section>
+
+
+<!-- MODULE 3 -->
+
+<section id="audio" class="module">
+
+<h2>MODULE 3 – AUDIO SIGNAL PROCESSING</h2>
+
+<p>
+Generate a sample audio waveform, perform frequency analysis
+and apply low-pass filtering to remove high-frequency components.
+</p>
+
+<div class="controls">
+<button onclick="generateAudio()">Generate Audio Signal</button>
+<button onclick="filterAudio()">Apply Low-Pass Filter</button>
+<button onclick="performFFT('audio')">Perform FFT</button>
+</div>
+
+<div class="result" id="audioResult">
+Audio processing results will appear here.
+</div>
+
+<h3>Original Audio Signal</h3>
+<canvas id="audioChart"></canvas>
+
+<h3>Filtered Audio Signal</h3>
+<canvas id="audioFilteredChart"></canvas>
+
+<h3>Audio Frequency Spectrum</h3>
+<canvas id="audioFFTChart"></canvas>
+
+</section>
+
+</div>
+
+<footer>
+<p>Signal Frequency Analysis Using Fourier Transforms</p>
+<p>Interactive Engineering Project Demonstration</p>
+</footer>
+
+
+<script>
+
+// NAVIGATION
+
+function showModule(id) {
+    document.querySelectorAll('.module').forEach(m => {
+        m.classList.remove('active');
+    });
+
+    document.getElementById(id).classList.add('active');
+}
+
+
+// SIGNAL DATA
+
+let signals = {
+    motor: [],
+    ecg: [],
+    audio: []
+};
+
+let filtered = {
+    motor: [],
+    ecg: [],
+    audio: []
+};
+
+const N = 256;
+const fs = 256;
+
+function timeArray() {
+    return Array.from({length:N}, (_,i) => i/fs);
+}
+
+
+// CHART FUNCTION
+
+let charts = {};
+
+function drawChart(id, data, title, labels) {
+
+    if (charts[id]) {
+        charts[id].destroy();
+    }
+
+    charts[id] = new Chart(document.getElementById(id), {
+        type: 'line',
+        data: {
+            labels: labels || data.map((_,i)=>i),
+            datasets: [{
+                label: title,
+                data: data,
+                borderColor: '#1769aa',
+                borderWidth: 1.5,
+                pointRadius: 0,
+                tension: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            animation: false,
+            plugins: {
+                legend: {display: true}
+            },
+            scales: {
+                x: {
+                    title: {display:true, text:'Time / Frequency'}
+                },
+                y: {
+                    title: {display:true, text:'Amplitude'}
+                }
+            }
+        }
+    });
+}
+
+
+// MODULE 1: MOTOR VIBRATION
+
+function generateMotor() {
+
+    signals.motor = Array.from({length:N}, (_,i) =>
+        Math.sin(2*Math.PI*20*i/fs) +
+        0.5*Math.sin(2*Math.PI*45*i/fs) +
+        0.25*Math.sin(2*Math.PI*90*i/fs) +
+        0.5*(Math.random()-0.5)
+    );
+
+    filtered.motor = [];
+
+    drawChart(
+        'motorChart',
+        signals.motor,
+        'Original Motor Vibration',
+        timeArray()
+    );
+
+    document.getElementById('motorResult').innerHTML =
+        'Motor vibration signal generated successfully. Main signal components: 20 Hz, 45 Hz and 90 Hz.';
+}
+
+
+// MODULE 2: ECG
+
+function generateECG() {
+
+    signals.ecg = Array.from({length:N}, (_,i) => {
+
+        let t = (i/fs) % 1;
+
+        let p = 0.15*Math.exp(-Math.pow((t-0.2)/0.035,2));
+        let q = -0.12*Math.exp(-Math.pow((t-0.38)/0.012,2));
+        let r = 1.0*Math.exp(-Math.pow((t-0.4)/0.018,2));
+        let s = -0.25*Math.exp(-Math.pow((t-0.43)/0.015,2));
+        let tw = 0.3*Math.exp(-Math.pow((t-0.68)/0.07,2));
+
+        let noise = 0.12*Math.sin(2*Math.PI*50*i/fs);
+
+        return p+q+r+s+tw+noise;
+    });
+
+    filtered.ecg = [];
+
+    drawChart(
+        'ecgChart',
+        signals.ecg,
+        'Noisy ECG Signal',
+        timeArray()
+    );
+
+    document.getElementById('ecgResult').innerHTML =
+        'ECG-like signal generated with simulated 50 Hz interference.';
+}
+
+
+// MODULE 3: AUDIO
+
+function generateAudio() {
+
+    signals.audio = Array.from({length:N}, (_,i) =>
+        Math.sin(2*Math.PI*10*i/fs) +
+        0.6*Math.sin(2*Math.PI*30*i/fs) +
+        0.4*Math.sin(2*Math.PI*100*i/fs)
+    );
+
+    filtered.audio = [];
+
+    drawChart(
+        'audioChart',
+        signals.audio,
+        'Original Audio Signal',
+        timeArray()
+    );
+
+    document.getElementById('audioResult').innerHTML =
+        'Audio demonstration signal generated with 10 Hz, 30 Hz and 100 Hz components.';
+}
+
+
+// FILTER FUNCTION
+
+function lowPass(data, cutoff) {
+
+    let result = [];
+    let alpha = cutoff/(fs/2);
+
+    alpha = Math.min(alpha,0.95);
+
+    let previous = 0;
+
+    data.forEach(value => {
+        previous = previous + alpha*(value-previous);
+        result.push(previous);
+    });
+
+    return result;
+}
+
+
+// MOTOR FILTER
+
+function filterMotor() {
+
+    if (!signals.motor.length) {
+        generateMotor();
+    }
+
+    filtered.motor = lowPass(signals.motor,35);
+
+    drawChart(
+        'motorFilteredChart',
+        filtered.motor,
+        'Filtered Motor Vibration',
+        timeArray()
+    );
+
+    document.getElementById('motorResult').innerHTML =
+        'Low-pass filtering applied to reduce high-frequency vibration noise.';
+}
+
+
+// ECG NOTCH FILTER
+
+function filterECG() {
+
+    if (!signals.ecg.length) {
+        generateECG();
+    }
+
+    let result = [];
+    let x1=0, x2=0, y1=0, y2=0;
+
+    // Second-order 50 Hz notch filter
+    const w = 2*Math.PI*50/fs;
+    const r = 0.95;
+    const a1 = -2*r*Math.cos(w);
+    const a2 = r*r;
+    const b0 = (1-2*Math.cos(w)+1);
+    const b1 = -2*Math.cos(w);
+    const b2 = 1;
+
+    signals.ecg.forEach(x => {
+
+        let y = (b0*x+b1*x1+b2*x2-a1*y1-a2*y2) /
+                (1-a2);
+
+        result.push(y);
+
+        x2=x1;
+        x1=x;
+        y2=y1;
+        y1=y;
+    });
+
+    filtered.ecg = result;
+
+    drawChart(
+        'ecgFilteredChart',
+        filtered.ecg,
+        '50 Hz Filtered ECG',
+        timeArray()
+    );
+
+    document.getElementById('ecgResult').innerHTML =
+        '50 Hz notch filtering applied to reduce simulated electrical interference. This is a demonstration, not a medical ECG diagnostic tool.';
+}
+
+
+// AUDIO FILTER
+
+function filterAudio() {
+
+    if (!signals.audio.length) {
+        generateAudio();
+    }
+
+    filtered.audio = lowPass(signals.audio,40);
+
+    drawChart(
+        'audioFilteredChart',
+        filtered.audio,
+        'Low-Pass Filtered Audio',
+        timeArray()
+    );
+
+    document.getElementById('audioResult').innerHTML =
+        'Low-pass filtering applied to reduce high-frequency audio components.';
+}
+
+
+// DISCRETE FOURIER TRANSFORM
+
+function calculateFFT(data) {
+
+    let frequencies = [];
+    let magnitudes = [];
+
+    for (let k=0; k<N/2; k++) {
+
+        let real=0;
+        let imag=0;
+
+        for (let n=0; n<N; n++) {
+
+            let angle = 2*Math.PI*k*n/N;
+
+            real += data[n]*Math.cos(angle);
+            imag -= data[n]*Math.sin(angle);
+        }
+
+        frequencies.push(k*fs/N);
+
+        magnitudes.push(
+            2*Math.sqrt(real*real+imag*imag)/N
+        );
+    }
+
+    return {frequencies,magnitudes};
+}
+
+
+// FFT DISPLAY
+
+function performFFT(type) {
+
+    if (!signals[type].length) {
+
+        if (type==='motor') generateMotor();
+        if (type==='ecg') generateECG();
+        if (type==='audio') generateAudio();
+    }
+
+    let data = filtered[type].length ?
+               filtered[type] : signals[type];
+
+    let fft = calculateFFT(data);
+
+    let chartId = type+'FFTChart';
+
+    drawChart(
+        chartId,
+        fft.magnitudes,
+        'Frequency Spectrum',
+        fft.frequencies
+    );
+
+    let maxIndex = fft.magnitudes.indexOf(
+        Math.max(...fft.magnitudes)
+    );
+
+    document.getElementById(type+'Result').innerHTML +=
+        '<br><b>Dominant frequency: </b>' +
+        fft.frequencies[maxIndex].toFixed(2) +
+        ' Hz';
+}
+
+</script>
+
+</body>
+</html>
